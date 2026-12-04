@@ -150,10 +150,7 @@
       gap: 14px;
     }
 
-    .game-card:hover {
-      background: var(--card-hover);
-    }
-
+    .game-card:hover { background: var(--card-hover); }
     .game-title { font-size: 1.08rem; font-weight: 700; margin-bottom: 6px; }
     .game-meta { color: var(--muted); font-size: 0.85rem; line-height: 1.45; }
 
@@ -469,7 +466,7 @@
       async function loadDatabase() {
         const heading = document.getElementById("gamesHeading");
         const branches = ["main", "master", "gh-pages"];
-        const paths = ["db.json", "data/db.json", "database.json"];
+        const paths = ["db.json", "data/db.json", "teox_db.json"];
 
         for (let b = 0; b < branches.length; b++) {
           for (let p = 0; p < paths.length; p++) {
