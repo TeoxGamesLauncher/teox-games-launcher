@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TeoxGamesLauncher — Store &amp; Launcher</title>
+  <style>
+    :root {
+      --bg: #121216;
+      --panel: #1a1a22;
+      --card: #22222d;
+      --card-hover: #2b2b39;
+      --border: #2e2e3d;
+      --text: #f5f5f8;
+      --muted: #9b9bae;
+      --accent: #0078f2;
+      --accent-hover: #0066cf;
+      --success: #22c55e;
+      --warn: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(20, 20, 27, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #06150b;
+    }
+
+    .btn-success:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-ghost {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: var(--card-hover);
+    }
+
+    .user-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .hero {
+      max-width: 1240px;
+      margin: 28px auto 0;
+      padding: 0 24px;
+    }
+
+    .hero-box {
+      background: linear-gradient(125deg, #1b2236 0%, #181822 55%, #122620 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 620px;
+      line-height: 1.55;
+      margin-bottom: 20px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section {
+      max-width: 1240px;
+      margin: 32px auto 60px;
+      padding: 0 24px;
+    }
+
+    .section-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .section-top h2 {
+      font-size: 1.35rem;
+    }
+
+    .search-input {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 8px;
+      min-width: 260px;
+      font-size: 0.92rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 18px;
+    }
+
+    .game-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .game-card:hover {
+      background: var(--card-hover);
+      transform: translateY(-2px);
+    }
+
+    .game-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .game-meta {
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: rgba(0, 120, 242, 0.18);
+      color: #6ab4ff;
+    }
+
+    /* MODAL SIGN IN / REGISTER */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 9px;
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .field input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    .auth-msg {
+      min-height: 20px;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+      color: var(--warn);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>TEOX GAMES</span>
+      <span class="brand-badge">Launcher</span>
+    </div>
+
+    <div class="nav-actions" id="authHeader">
+      <button class="btn-ghost" onclick="openModal('login')">Sign In</button>
+      <button class="btn-primary" onclick="openModal('register')">Registracija</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-box">
+      <div>
+        <h1>TeoxGamesLauncher</h1>
+        <p>
+          Preuzmi launcher, upravljaj igrama, prati veličinu paketa (MB/GB),
+          ažuriraj samo promijenjene dijelove, napravi prečac na Desktop i
+          prijavi se u svoj račun.
+        </p>
+        <div class="hero-buttons">
+          <a id="installLauncherLink" href="#install" download>
+            <button class="btn-success">Install TeoxGamesLauncher</button>
+          </a>
+          <button class="btn-ghost" onclick="openModal('login')">Sign In / Registracija</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-top">
+      <h2>Dostupne igre</h2>
+      <input
+        id="searchInput"
+        class="search-input"
+        type="text"
+        placeholder="Pretraži igre..."
+        oninput="renderGames()"
+      />
+    </div>
+    <div id="gamesGrid" class="grid"></div>
+  </section>
+
+  <!-- AUTH MODAL -->
+  <div id="authModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Račun</h3>
+        <button class="btn-ghost" style="padding: 6px 10px;" onclick="closeModal()">✕</button>
+      </div>
+
+      <div class="tabs">
+        <button id="tabLogin" class="tab-btn active" onclick="switchAuthTab('login')">Sign In</button>
+        <button id="tabRegister" class="tab-btn" onclick="switchAuthTab('register')">Registracija</button>
+      </div>
+
+      <div class="field">
+        <label for="authUser">Korisničko ime</label>
+        <input id="authUser" type="text" placeholder="Unesi korisničko ime" />
+      </div>
+
+      <div class="field">
+        <label for="authPass">Lozinka</label>
+        <input id="authPass" type="password" placeholder="Unesi lozinku" />
+      </div>
+
+      <div id="authMsg" class="auth-msg"></div>
+
+      <button id="authSubmitBtn" class="btn-primary" style="width: 100%;" onclick="submitAuth()">
+        Prijavi se
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ZAMIJENI OVO SVOJIM PODACIMA:
+    const GITHUB_OWNER = "TVOJ_USERNAME";
+    const GITHUB_REPO = "teox-games-launcher";
+    const GITHUB_BRANCH = "main";
+    const INSTALLER_URL = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest/download/TeoxGamesLauncher_Setup.exe`;
+
+    document.getElementById("installLauncherLink").href = INSTALLER_URL;
+
+    let authMode = "login";
+    let gamesData = [
+      {
+        title: "Teox Arena",
+        version: "1.0",
+        publisher: "TeoxGames",
+        category: "Action",
+        size_bytes: 485 * 1024 * 1024
+      },
+      {
+        title: "ShiftSMP Client",
+        version: "1.21.11",
+        publisher: "TeoxGames",
+        category: "Sandbox",
+        size_bytes: 1.4 * 1024 * 1024 * 1024
+      }
+    ];
+
+    function formatSize(bytes) {
+      const b = Number(bytes || 0);
+      if (b >= 1024 ** 3) return `${(b / (1024 ** 3)).toFixed(2)} GB`;
+      if (b >= 1024 ** 2) return `${(b / (1024 ** 2)).toFixed(1)} MB`;
+      if (b >= 1024) return `${(b / 1024).toFixed(1)} KB`;
+      return `${b} B`;
+    }
+
+    function renderGames() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const grid = document.getElementById("gamesGrid");
+      const list = !q
+        ? gamesData
+        : gamesData.filter(g =>
+            String(g.title || "").toLowerCase().includes(q) ||
+            String(g.publisher || "").toLowerCase().includes(q) ||
+            String(g.category || "").toLowerCase().includes(q)
+          );
+
+      if (!list.length) {
+        grid.innerHTML = `<p class="game-meta">Nema pronađenih igara.</p>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(g => `
+        <div class="game-card">
+          <div>
+            <div class="game-title">${escapeHtml(g.title || "Igra")}</div>
+            <div class="game-meta">
+              Autor: ${escapeHtml(g.publisher || "TeoxGames")}<br/>
+              Verzija: v${escapeHtml(g.version || "1.0")} • Veličina: ${formatSize(g.size_bytes)}
+            </div>
+            <span class="badge">${escapeHtml(g.category || "Game")}</span>
+          </div>
+          <a href="${INSTALLER_URL}" download>
+            <button class="btn-primary" style="width: 100%;">Install</button>
+          </a>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    function openModal(mode) {
+      switchAuthTab(mode);
+      document.getElementById("authModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("authModal").classList.remove("open");
+      document.getElementById("authMsg").textContent = "";
+    }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      const isLogin = mode === "login";
+      document.getElementById("tabLogin").classList.toggle("active", isLogin);
+      document.getElementById("tabRegister").classList.toggle("active", !isLogin);
+      document.getElementById("modalTitle").textContent = isLogin ? "Sign In" : "Registracija";
+      document.getElementById("authSubmitBtn").textContent = isLogin ? "Prijavi se" : "Kreiraj račun";
+      document.getElementById("authMsg").textContent = "";
+    }
+
+    function getUsersStore() {
+      try {
+        return JSON.parse(localStorage.getItem("teox_web_users") || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveUsersStore(store) {
+      localStorage.setItem("teox_web_users", JSON.stringify(store));
+    }
+
+    function submitAuth() {
+      const u = (document.getElementById("authUser").value || "").trim();
+      const p = (document.getElementById("authPass").value || "").trim();
+      const msg = document.getElementById("authMsg");
+
+      if (!u || !p) {
+        msg.textContent = "Upiši korisničko ime i lozinku.";
+        return;
+      }
+
+      const users = getUsersStore();
+      if (authMode === "register") {
+        if (users[u.toLowerCase()]) {
+          msg.textContent = "Korisničko ime već postoji.";
+          return;
+        }
+        users[u.toLowerCase()] = { username: u, password: p };
+        saveUsersStore(users);
+        localStorage.setItem("teox_web_session", u);
+        renderAuthHeader();
+        closeModal();
+      } else {
+        const found = users[u.toLowerCase()];
+        if (!found || found.password !== p) {
+          msg.textContent = "Pogrešno korisničko ime ili lozinka.";
+          return;
+        }
+        localStorage.setItem("teox_web_session", found.username);
+        renderAuthHeader();
+        closeModal();
+      }
+    }
+
+    function logoutWeb() {
+      localStorage.removeItem("teox_web_session");
+      renderAuthHeader();
+    }
+
+    function renderAuthHeader() {
+      const user = localStorage.getItem("teox_web_session");
+      const box = document.getElementById("authHeader");
+      if (user) {
+        box.innerHTML = `
+          <span class="user-pill">Prijavljen: <strong>${escapeHtml(user)}</strong></span>
+          <button class="btn-ghost" onclick="logoutWeb()">Odjava</button>
+        `;
+      } else {
+        box.innerHTML = `
+          <button class="btn-ghost" onclick="openModal('login')">Sign In</button>
+          <button class="btn-primary" onclick="openModal('register')">Registracija</button>
+        `;
+      }
+    }
+
+    async function loadGamesFromGitHub() {
+      if (GITHUB_OWNER === "TVOJ_USERNAME") return;
+      try {
+        const url = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/db.json`;
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data.games) && data.games.length) {
+          gamesData = data.games;
+          renderGames();
+        }
+      } catch (_) {}
+    }
+
+    renderAuthHeader();
+    renderGames();
+    loadGamesFromGitHub();
+  </script>
+</body>
+</html>
