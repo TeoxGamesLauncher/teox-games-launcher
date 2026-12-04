@@ -95,7 +95,7 @@
   <section class="hero">
     <div class="hero-box">
       <h1>TeoxGamesLauncher</h1>
-      <p>Prijavi se postojećim računom ili se registriraj, pregledaj igre iz baze i otvori repozitorij / releases za instalaciju.</p>
+      <p>Prijavi se ili se registriraj, pregledaj katalog igara i otvori repozitorij / releases za instalaciju.</p>
       <div class="hero-buttons">
         <a id="installRepoLink" href="https://github.com/teoxgameslauncher/teox-games-launcher/releases" target="_blank" rel="noopener">
           <button class="btn-success">Install / Releases</button>
@@ -107,7 +107,7 @@
 
   <section class="section">
     <div class="section-top">
-      <h2 id="gamesHeading">Igre u bazi</h2>
+      <h2 id="gamesHeading">Igre (privatna baza — koristi Public za live sync)</h2>
       <input id="searchInput" class="search-input" type="text" placeholder="Pretraži igre..." oninput="renderGames()" />
     </div>
     <div id="gamesGrid" class="grid"></div>
@@ -138,14 +138,11 @@
 
   <script>
     (function () {
-      const DB_OWNER = "teoxgameslauncher";
-      const DB_REPO = "teox-launcher-db";
-      const DB_FILE = "db.json";
       const repoUrl = "https://github.com/teoxgameslauncher/teox-games-launcher";
-
       let authMode = "login";
-      let gamesData = [];
-      let dbUsersMap = {};
+      const gamesData = [
+        { title: "TeoxGamesLauncher", version: "1.0", publisher: "TeoxGames", category: "Launcher", size_bytes: 0 }
+      ];
 
       function esc(str) {
         return String(str || "").replace(/[&<>"']/g, function (m) {
@@ -168,30 +165,18 @@
         if (!grid) return;
         const q = (input ? input.value : "").trim().toLowerCase();
         const list = !q ? gamesData : gamesData.filter(function (g) {
-          const title = typeof g === "string" ? g : (g.title || "");
-          const pub = typeof g === "string" ? "" : (g.publisher || "");
-          const cat = typeof g === "string" ? "" : (g.category || "");
-          return title.toLowerCase().indexOf(q) !== -1 || pub.toLowerCase().indexOf(q) !== -1 || cat.toLowerCase().indexOf(q) !== -1;
+          return (g.title || "").toLowerCase().indexOf(q) !== -1 ||
+                 (g.publisher || "").toLowerCase().indexOf(q) !== -1 ||
+                 (g.category || "").toLowerCase().indexOf(q) !== -1;
         });
 
-        if (!list.length) {
-          grid.innerHTML = "<p class=\"game-meta\">Nema igara u bazi.</p>";
-          return;
-        }
-
         grid.innerHTML = list.map(function (g) {
-          const isObj = g && typeof g === "object";
-          const title = isObj ? (g.title || "Bez naziva") : String(g);
-          const pub = isObj ? (g.publisher || "TeoxGames") : "TeoxGames";
-          const ver = isObj ? (g.version || "1.0") : "1.0";
-          const cat = isObj ? (g.category || "Game") : "Game";
-          const sz = isObj ? fmtSize(g.size_bytes) : "—";
           return (
             "<div class=\"game-card\">" +
               "<div>" +
-                "<div class=\"game-title\">" + esc(title) + "</div>" +
-                "<div class=\"game-meta\">Autor: " + esc(pub) + "<br/>Verzija: v" + esc(ver) + " • Veličina: " + esc(sz) + "</div>" +
-                "<span class=\"badge\">" + esc(cat) + "</span>" +
+                "<div class=\"game-title\">" + esc(g.title) + "</div>" +
+                "<div class=\"game-meta\">Autor: " + esc(g.publisher) + "<br/>Verzija: v" + esc(g.version) + " • Veličina: " + esc(fmtSize(g.size_bytes)) + "</div>" +
+                "<span class=\"badge\">" + esc(g.category) + "</span>" +
               "</div>" +
               "<a href=\"" + esc(repoUrl) + "\" target=\"_blank\" rel=\"noopener\">" +
                 "<button class=\"btn-primary\" style=\"width:100%;\">Install</button>" +
@@ -229,55 +214,33 @@
         try { localStorage.setItem("teox_web_users", JSON.stringify(u)); } catch (e) {}
       }
 
-      async function sha256Hex(text) {
-        if (!window.crypto || !window.crypto.subtle) return "";
-        const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-        return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
-      }
-
-      window.submitAuth = async function () {
+      window.submitAuth = function () {
         const u = (document.getElementById("authUser").value || "").trim();
         const p = (document.getElementById("authPass").value || "").trim();
         const msg = document.getElementById("authMsg");
         if (!u || !p) { msg.textContent = "Upiši korisničko ime i lozinku."; return; }
 
         const lower = u.toLowerCase();
-        const localUsers = getLocalUsers();
+        const users = getLocalUsers();
 
         if (authMode === "register") {
-          if (dbUsersMap[lower] || localUsers[lower]) { msg.textContent = "Račun već postoji."; return; }
-          localUsers[lower] = { username: u, password: p };
-          saveLocalUsers(localUsers);
+          if (users[lower]) { msg.textContent = "Račun već postoji."; return; }
+          users[lower] = { username: u, password: p };
+          saveLocalUsers(users);
           try { localStorage.setItem("teox_web_session", u); } catch (e) {}
           renderAuthHeader();
           window.closeModal();
           return;
         }
 
-        const dbRec = dbUsersMap[lower];
-        if (dbRec) {
-          const info = dbRec.data;
-          const hashHex = await sha256Hex(p);
-          const storedPass = (info && typeof info === "object") ? (info.password_hash || info.password || "") : "";
-          if (!storedPass || storedPass === p || (hashHex && storedPass === hashHex)) {
-            try { localStorage.setItem("teox_web_session", dbRec.username); } catch (e) {}
-            renderAuthHeader();
-            window.closeModal();
-            return;
-          }
-          msg.textContent = "Pogrešna lozinka.";
-          return;
-        }
-
-        const loc = localUsers[lower];
-        if (loc && loc.password === p) {
-          try { localStorage.setItem("teox_web_session", loc.username); } catch (e) {}
+        if (users[lower] && users[lower].password === p) {
+          try { localStorage.setItem("teox_web_session", users[lower].username); } catch (e) {}
           renderAuthHeader();
           window.closeModal();
           return;
         }
 
-        msg.textContent = "Račun nije pronađen.";
+        msg.textContent = "Pogrešno korisničko ime ili lozinka.";
       };
 
       window.logoutWeb = function () {
@@ -295,52 +258,8 @@
           : "<button class=\"btn-ghost\" onclick=\"openModal('login')\">Sign In</button><button class=\"btn-primary\" onclick=\"openModal('register')\">Registracija</button>";
       }
 
-      async function loadDatabase() {
-        const heading = document.getElementById("gamesHeading");
-        const branches = ["main", "master"];
-        let lastStatus = "";
-
-        for (let b = 0; b < branches.length; b++) {
-          try {
-            const url = "https://raw.githubusercontent.com/" + DB_OWNER + "/" + DB_REPO + "/" + branches[b] + "/" + DB_FILE + "?t=" + Date.now();
-            const res = await fetch(url, { cache: "no-store" });
-            lastStatus = branches[b] + ": HTTP " + res.status;
-            if (!res.ok) continue;
-            const data = await res.json();
-
-            gamesData = Array.isArray(data) ? data : (Array.isArray(data.games) ? data.games : []);
-            if (heading) heading.textContent = "Igre u bazi (" + gamesData.length + ")";
-            window.renderGames();
-
-            dbUsersMap = {};
-            const users = data && typeof data === "object" ? data.users : null;
-            if (users && typeof users === "object" && !Array.isArray(users)) {
-              Object.keys(users).forEach(function (k) {
-                dbUsersMap[String(k).toLowerCase()] = { username: String(k), data: users[k] };
-              });
-            } else if (Array.isArray(users)) {
-              users.forEach(function (item) {
-                if (item && typeof item === "object") {
-                  const uname = String(item.username || item.user || item.name || "").trim();
-                  if (uname) dbUsersMap[uname.toLowerCase()] = { username: uname, data: item };
-                } else if (typeof item === "string" && item.trim()) {
-                  dbUsersMap[item.trim().toLowerCase()] = { username: item.trim(), data: {} };
-                }
-              });
-            }
-            return;
-          } catch (e) {
-            lastStatus = branches[b] + ": " + (e.message || "fetch greška");
-          }
-        }
-
-        if (heading) heading.textContent = "Igre u bazi (" + lastStatus + ")";
-        window.renderGames();
-      }
-
       renderAuthHeader();
       window.renderGames();
-      loadDatabase();
     })();
   </script>
 </body>
