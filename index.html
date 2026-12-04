@@ -281,11 +281,11 @@
 
   <script>
     (function () {
-      const hostParts = window.location.hostname.split(".");
-      const pathParts = window.location.pathname.split("/").filter(Boolean);
-      const owner = (hostParts.length >= 3 && hostParts[1] === "github") ? hostParts[0] : "teoxgameslauncher";
-      const repo = pathParts[0] || "teox-games-launcher";
-      const repoUrl = "https://github.com/" + owner + "/" + repo;
+      const DB_OWNER = "teoxgameslauncher";
+      const DB_REPO = "teox-launcher-db";
+      const DB_FILE = "db.json";
+
+      const repoUrl = "https://github.com/teoxgameslauncher/teox-games-launcher";
       const releasesUrl = repoUrl + "/releases";
 
       const installLink = document.getElementById("installRepoLink");
@@ -465,68 +465,65 @@
 
       async function loadDatabase() {
         const heading = document.getElementById("gamesHeading");
-        const branches = ["main", "master", "gh-pages"];
-        const paths = ["db.json", "data/db.json", "teox_db.json"];
+        const branches = ["main", "master"];
 
         for (let b = 0; b < branches.length; b++) {
-          for (let p = 0; p < paths.length; p++) {
-            try {
-              const url =
-                "https://raw.githubusercontent.com/" +
-                owner +
-                "/" +
-                repo +
-                "/" +
-                branches[b] +
-                "/" +
-                paths[p] +
-                "?t=" +
-                Date.now();
-              const res = await fetch(url, { cache: "no-store" });
-              if (!res.ok) continue;
-              const data = await res.json();
+          try {
+            const url =
+              "https://raw.githubusercontent.com/" +
+              DB_OWNER +
+              "/" +
+              DB_REPO +
+              "/" +
+              branches[b] +
+              "/" +
+              DB_FILE +
+              "?t=" +
+              Date.now();
+            const res = await fetch(url, { cache: "no-store" });
+            if (!res.ok) continue;
+            const data = await res.json();
 
-              const rawGames = Array.isArray(data)
-                ? data
-                : Array.isArray(data.games)
-                ? data.games
-                : [];
-              gamesData = rawGames;
-              if (heading) {
-                heading.textContent = "Igre u bazi (" + gamesData.length + ")";
-              }
-              window.renderGames();
+            const rawGames = Array.isArray(data)
+              ? data
+              : Array.isArray(data.games)
+              ? data.games
+              : [];
+            gamesData = rawGames;
+            if (heading) {
+              heading.textContent = "Igre u bazi (" + gamesData.length + ")";
+            }
+            window.renderGames();
 
-              dbUsersMap = {};
-              const users = data && typeof data === "object" ? data.users : null;
-              if (users && typeof users === "object" && !Array.isArray(users)) {
-                Object.keys(users).forEach(function (k) {
-                  dbUsersMap[String(k).toLowerCase()] = {
-                    username: String(k),
-                    data: users[k]
-                  };
-                });
-              } else if (Array.isArray(users)) {
-                users.forEach(function (item) {
-                  if (item && typeof item === "object") {
-                    const uname = String(item.username || item.user || item.name || "").trim();
-                    if (uname) {
-                      dbUsersMap[uname.toLowerCase()] = {
-                        username: uname,
-                        data: item
-                      };
-                    }
-                  } else if (typeof item === "string" && item.trim()) {
-                    dbUsersMap[item.trim().toLowerCase()] = {
-                      username: item.trim(),
-                      data: {}
+            dbUsersMap = {};
+            const users = data && typeof data === "object" ? data.users : null;
+            if (users && typeof users === "object" && !Array.isArray(users)) {
+              Object.keys(users).forEach(function (k) {
+                dbUsersMap[String(k).toLowerCase()] = {
+                  username: String(k),
+                  data: users[k]
+                };
+              });
+            } else if (Array.isArray(users)) {
+              users.forEach(function (item) {
+                if (item && typeof item === "object") {
+                  const uname = String(item.username || item.user || item.name || "").trim();
+                  if (uname) {
+                    dbUsersMap[uname.toLowerCase()] = {
+                      username: uname,
+                      data: item
                     };
                   }
-                });
-              }
-              return;
-            } catch (e) {}
-          }
+                } else if (typeof item === "string" && item.trim()) {
+                  dbUsersMap[item.trim().toLowerCase()] = {
+                    username: item.trim(),
+                    data: {}
+                  };
+                }
+              });
+            }
+            return;
+          } catch (e) {}
         }
 
         if (heading) {
